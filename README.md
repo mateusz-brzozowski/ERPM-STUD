@@ -1,93 +1,94 @@
-# ERPM24Z
+---
+title: "Robot Programming Methods"
+author: Mateusz Brzozowski, 310608
+geometry: margin=2cm
+header-includes:
+    - \usepackage{float}
+    - \floatplacement{figure}{H}
+    - \renewcommand{\figurename}{Rysunek}
+    - \usepackage{hyperref}
+---
+
+# Problem
+
+Design a controller for a system defined as follows:
+- The system includes a manipulator with six degrees of freedom, equipped with a binary-state gripper and an RGB-D camera (Kinect), as well as a conveyor belt with a black belt. The manipulator has six electric motors with encoders attached to their rotors. The conveyor belt moves at a constant speed of 0.1 m/s – the conveyor belt is not controlled by the designed system. The maximum opening of the gripper's jaws is 5 cm. The position of the conveyor belt and the camera relative to the robot's base is known (specified by the system designer).
+- Yellow cubes with the following side lengths move along the conveyor belt: 4 cm, 6 cm, and 8 cm. The robot's task is to pick up only the smallest cubes moving on the conveyor belt and place them on a pallet measuring 100 cm x 100 cm. The cubes must be arranged on the pallet in a 20 x 20 configuration. The cubes fall onto the beginning of the conveyor belt separately every 40 seconds. Their initial position and orientation are random. The conveyor belt is 0.3 m wide and 1.2 m long.
+- The system starts operating upon receiving the START command and stops when the pallet is full. START commands are issued by a remote agent, which does not need to be defined. Pallet replacement is the task of other devices not controlled by the designed system. After replacing the pallet, the system is restarted with the START command.
+
+You need to define the system's structure in terms of agents, including:
+- The internal structure of the agents,
+- The sampling frequencies of the agents' subsystems (i.e., the iteration period of each subsystem's behavior),
+- General behavior of virtual effectors and receptors (a general statement about what these subsystems do is sufficient – it is not necessary to define transition functions or finite state machines managing these subsystems),
+- Prove that the finite state machines satisfy the separability and integrality conditions,
+- Transition functions and terminal conditions defining the agent's behavior (only for the control subsystem) – these should be specified in mathematical terms; error conditions are assumed not to be necessary,
+- The FSM structure of the control subsystem referring to the behaviors defined above,
+- Data structures (buffers) of the agent's control subsystem.
+
+The controller design should be specified using the formalism presented in the lecture notes.
 
 
+# Assumptions
 
-## Getting started
+**Manipulator**
+- Degrees of freedom: 6
+- Operating frequency: 500 Hz
+- **Gripper**:
+    - States: Binary-state
+    - Operating frequency: 500 Hz
+    - Maximum jaw opening: 5 cm
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+**Camera**
+- Position: Above the conveyor belt, predefined position relative to the robot base
+- Operating frequency: 30 Hz
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+**Conveyor Belt**
+- Control: Independent of the system
+- Position: Predefined position relative to the robot base
+- Dimensions: 0.3 m wide, 1.2 m long
+- Speed: 0.1 m/s
+- Color: Black
+- Cube Handling Time: 12 seconds to pick up a cube before it reaches the end ($\frac{1.2 m}{0.1 m/s} = 12 s$)
 
-## Add your files
+**Pallet**
+- Dimensions: 1 m x 1 m
+- Grid: 20 x 20 arrangement for cubes
+- Replacement: Handled externally
+- Position: Predefined position relative to the robot base
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+**Cubes**
+- Color: Yellow
+- Sizes: 4 cm, 6 cm, 8 cm (only 4 cm cubes are picked up)
+- Frequency: One cube every 40 seconds
+- Position and Orientation: Random initial position and orientation
 
-```
-cd existing_repo
-git remote add origin https://gitlab-stud.elka.pw.edu.pl/mbrzozow/erpm24z.git
-git branch -M main
-git push -uf origin main
-```
+**Remote Agent**
+- Commands: START to begin operation, stops when the pallet is full
 
-## Integrate with your tools
+**Operational Flow**
+1. The system awaits a START signal from the remote agent.
+1. The camera detects cubes on the conveyor belt.
+1. The system identifies 4 cm cubes.
+1. The manipulator picks up the identified 4 cm cube within 12 seconds.
+1. The manipulator places the cube on the pallet in a 20 x 20 grid.
+1. Steps 2-5 are repeated until the pallet is full.
+1. The system stops when the pallet is full.
 
-- [ ] [Set up project integrations](https://gitlab-stud.elka.pw.edu.pl/mbrzozow/erpm24z/-/settings/integrations)
+# Coordinates
 
-## Collaborate with your team
+![](./Coordinates.png)
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+- $0$ - podstawa manipulatora
+- $E$ - obrys końcówki efektora
+- $P$ - obrys palety
+- $C$ - obrys kamery
+- $G$ - obrys kostki
+- $c$ - obecna pozycja
+- $T$ - przemieszczenie
+- $^0_CT$ - Kamera w.r.t. podstawa,
+- $^0_ET_c$ - Efektor w.r.t. podstawa,
+- $^0_PT$ - Paleta w.r.t. podstawa,
+- $^C_GT_c$ - Kostka w.r.t. kamera,
+- $^0_GT_c$ - Kostka w.r.t. podstawa,
+- $^E_GT_c$ - Kostka w.r.t. efektor.
 
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
