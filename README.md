@@ -154,9 +154,12 @@ The virtual receptor processes data from the real receptor, which is an RGB-D ca
 
 Based on the data received from the RGB-D camera, such as color and depth, it recognizes yellow cubes and calculates for each cube: size, position, and orientation. It returns the position relative to the camera and the size of the detected cubes.
 
-# Prove that the finite state machines satisfy the separability and integrality conditions
+# Control subsystem
 
-## Finite state machine
+## Data structures (buffers)
+
+
+## The FSM structure
 
 ![Finite state machine \label{fsm}](./FiniteStateMachine.png){width=75%}
 
@@ -170,16 +173,6 @@ States:
 - $^cS^5$ - Open gripper's jaws o release the cube on the pallet,
 - $^cS^6$ - Move effector to the initial position.
 
-Behaviors:
-
-- $^c\beta_0$ - Await START command,
-- $^c\beta_1$ - Await detection of the correct cube,
-- $^c\beta_2$ - Move effector to the position of the last correct cube on the conveyor belt,
-- $^c\beta_3$ - Close gripper's jaws to take the cube
-- $^c\beta_4$ - Move effector to the release position, which is the new empty space on the pallet,
-- $^c\beta_5$ - Open gripper's jaws o release the cube on the pallet,
-- $^c\beta_6$ - Move effector to the initial position.
-
 Sets of next states:
 
 - $^cS^0 = \{^cS^1\}$
@@ -190,37 +183,116 @@ Sets of next states:
 - $^cS^5 = \{^cS^6\}$
 - $^cS^6 = \{^cS^0,\ ^cS^1\}$
 
-# Buffers
+## Transition functions and terminal conditions defining the agent's behavior
 
-### Virtual effector buffers
+Behaviors:
 
-Input buffers from the control subystem:
+- $^c\beta_0$ - Await START command,
+- $^c\beta_1$ - Await detection of the correct cube,
+- $^c\beta_2$ - Move effector to the position of the last correct cube on the conveyor belt,
+- $^c\beta_3$ - Close gripper's jaws to take the cube
+- $^c\beta_4$ - Move effector to the release position, which is the new empty space on the pallet,
+- $^c\beta_5$ - Open gripper's jaws o release the cube on the pallet,
+- $^c\beta_6$ - Move effector to the initial position.
 
-- $^c_xe[^E_ET_{d,c}]$ - desired relative pose of the end-effector $E$ w.r.t. current $E$ pose - for Point to Point motion,
-- $^c_xe[a_{d,c}]$ - desired gripper state.
+### Behavior $^c\beta_0$
 
-Output to the control subsystem:
+Initial condition:
 
-- $^c_ye[^B_ET_{c}]$ - current pose of the end-effector $E$ w.r.t. the robot base $B$,
-- $^c_ye[a_{c}]$ - current gripper state.
+- $^cf^{\sigma}_0 \triangleq \neg new(x_{start})$ - START command not received.
 
-Input buffers from the real effector:
+Transition functions:
 
-- $^E_xe[m_c]$ - current motor rotations,
-- $^E_xe[g_c]$ - current gripper state.
+- $^e_yc^{i+1} = ^e_yc^i$ - Await START command, do not modify any output.
+- $^cc^{i+1}[n]=0$ - reset number of cubes on pallet.
 
-Output to the real effector:
+Terminal condition:
 
-- $^E_ye[m_{d,c}]$ - desired motor rotation increments,
-- $^E_ye[g_{d,c}]$ - desired gripper state.
+- $^cf^{\tau}_0 \triangleq x_{start} \land n = 0$ - received START command.
 
-Internal memory of the virtual effector:
+### Behavior $^c\beta_1$
 
-- $^ee[\theta_p]$ - previous joint configuration, used to determine the appropriate solution for the inverse kinematics problem,
-- $^ee[l]$ - the distances between consecutive motor bases, critical for effector pose calculation,
-- $^ee[v_m]$ - the maximum speed of each motor, used to constrain motion during operations.
+Initial condition:
 
-### Virtual receptor buffer
+- $^cf^{\sigma}_1 \triangleq \neg new(^K_vT_c) \lor \neg new(s_v) \lor \neg (s_v \ge s_{req})$ - no new cube that meets the dimension requirements has appeared yet.
 
+Transition functions:
 
-### Control subsystem buffer
+- $^e_yc^{i+1} = ^e_yc^i$ - Await detection of the correct cube, do not modify any output.
+
+Terminal condition:
+
+- $^cf^{\tau}_1 \triangleq new(^K_vT_c) \land new(s_v) \land (s_v \le s_{req})$ - a new cube has appeared that meets the requirements for dimension.
+
+### Behavior $^c\beta_2$
+
+Initial condition:
+
+- $^cf^{\sigma}_2 \triangleq new(^K_vT_c) \land new(s_v) \land (s_v \le s_{req})$ - a new cube has appeared that meets the requirements for dimension.
+
+Transition functions:
+
+- $^e_yc^{i+1} = ^{c,e}f_2(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c},\ a_{d,c}]$ - making sure the gripper jaws are open and the effector moves into position to take the cube.
+
+Terminal condition:
+
+- $^cf^{\tau}_2 \triangleq (g_c = g_{max}) \land (^B_ET_c = ^B_ET \cdot ^K_vT_c)$ - the gripper jaws are open and the effector is in position to take the cube.
+
+### Behavior $^c\beta_3$
+
+Initial condition:
+
+- $^cf^{\sigma}_3 \triangleq (g_c = g_{max}) \land (^B_ET_c = ^B_ET \cdot ^K_vT_c)$ - the gripper jaws are open and the effector is in position to take the cube.
+
+Transition functions:
+
+- $^e_yc^{i+1} = ^{c,e}f_3(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c},\ a_{d,c}]$ - keep effector in position to take the cube and close the gripper jaws.
+
+Terminal condition:
+
+- $^cf^{\tau}_3 \triangleq (g_c = s_{req}) \land (^B_ET_c = ^B_ET \cdot ^K_vT_c)$ - the gripper jaws are close at cube size and the effector is in the same position.
+
+### Behavior $^c\beta_4$
+
+Initial condition:
+
+- $^cf^{\sigma}_4 \triangleq (g_c = s_{req}) \land (^B_ET_c = ^B_ET \cdot ^K_vT_c)$ - the gripper jaws are close at cube size and the effector is in the same position.
+
+Transition functions:
+
+- $^e_yc^{i+1} = ^{c,e}f_3(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c},\ a_{d,c}]$ - making sure the gripper jaws are closed and the effector moves into position to release the cube on the pallet.
+
+Terminal condition:
+
+- $^cf^{\tau}_4 \triangleq (g_c = s_{req}) \land (^B_ET_c = ^B_PT \cdot ^P_xT)$ - the gripper jaws are closed to the cube size, and the effector is in the release position on the pallet.
+
+### Behavior $^c\beta_5$
+
+Initial condition:
+
+- $^cf^{\sigma}_5 \triangleq (g_c = s_{req}) \land (^B_ET_c = ^B_PT \cdot ^P_xT)$ - the gripper jaws are closed to the cube size, and the effector is in the release position on the pallet.
+
+Transition functions:
+
+- $^e_yc^{i+1} = ^{c,e}f_5(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [a_{d,c}]$ - open the gripper jaws
+- $^cc^{i+1}[n]=^cc^{i}[n] + 1$ - increment number of cubes on the pallet
+
+Terminal condition:
+
+- $^cf^{\tau}_5 \triangleq (g_c = g_{max})$ - the gripper jaws are open
+
+### Behavior $^c\beta_6$
+
+Initial condition:
+
+- $^cf^{\sigma}_6 \triangleq (g_c = g_{max})$ - gripper jaws are open
+
+Transition functions:
+
+- $^e_yc^{i+1} = ^{c,e}f_6(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c}]$ - move effector to the initial position
+
+Terminal condition:
+
+- $^cf^{\tau}_6 \triangleq (^B_ET_c = ^B_ET_0)$ - the effector is in the initial position
+
+## Prove that the finite state machines satisfy the separability and integrality conditions
