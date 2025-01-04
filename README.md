@@ -326,3 +326,89 @@ Terminal condition:
 - $^cf^{\tau}_6 \triangleq (^B_ET_c = ^B_ET_0)$ - the effector is in the initial position
 
 ## Prove that the finite state machines satisfy the separability and integrality conditions
+
+### State $^cS^0$
+
+Sets of next state:
+
+- $^cS^0 = \{^cS^1\}$
+
+Separability condition:
+
+- The only state following state $^cS^0$ is state $^cS^1$, thus the separability condition is satisfied.
+
+Integrality condition:
+
+### State $^cS^1$
+
+Sets of next state:
+
+- $^cS^1 = \{^cS^2\}$
+
+Separability condition:
+
+- The only state following state $^cS^1$ is state $^cS^2$, thus the separability condition is satisfied.
+
+Integrality condition:
+
+### State $^cS^2$
+
+Sets of next state:
+
+- $^cS^2 = \{^cS^3\}$
+
+Separability condition:
+
+- The only state following state $^cS^2$ is state $^cS^3$, thus the separability condition is satisfied.
+
+Integrality condition:
+
+- $^cf^{\tau}_2 = (g_c = g_{max}) \land (^B_ET_c = ^B_ET \cdot ^K_vT_c) =\ ^cf{\sigma}_3$
+
+### State $^cS^3$
+
+Sets of next state:
+
+- $^cS^3 = \{^cS^4\}$
+
+Separability condition:
+
+- The only state following state $^cS^3$ is state $^cS^4$, thus the separability condition is satisfied.
+
+Integrality condition:
+
+### State $^cS^4$
+
+Sets of next state:
+
+- $^cS^4 = \{^cS^5\}$
+
+Separability condition:
+
+- The only state following state $^cS^4$ is state $^cS^5$, thus the separability condition is satisfied.
+
+Integrality condition:
+
+### State $^cS^5$
+
+Sets of next state:
+
+- $^cS^5 = \{^cS^6\}$
+
+Separability condition:
+
+- The only state following state $^cS^5$ is state $^cS^6$, thus the separability condition is satisfied.
+
+Integrality condition:
+
+### State $^cS^6$
+
+Sets of next state:
+
+- $^cS^6 = \{^cS^0,\ ^cS^1\}$
+
+Separability condition:
+
+-
+
+Integrality condition:
