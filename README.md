@@ -158,6 +158,36 @@ Based on the data received from the RGB-D camera, such as color and depth, it re
 
 ## Data structures (buffers)
 
+Input buffer from the remote agent:
+
+- $^T_xc[a_{start}]$ - binary variable indicating whether the manipulator should start operating
+
+Input buffers from the virtual effector:
+
+- $^e_xc[^B_ET_c]$ - current position of the end-effector in the Cartesian coordinate system w.r.t. the manipulator base
+- $^e_xc[g_c]$ - current status of the gripper jaw
+
+Output to the virtual effector:
+
+- $^e_yc[^E_ET_{d,c}]$ - target position of the end-effector in the Cartesian coordinate system w.r.t. the current position
+- $^e_yc[g_{d,c}]$ - target status of the gripper jaw
+
+Input buffers from the virtual receptor:
+
+- $^r_xc[^K_vT_c]$ - current position of the cube relative to the camera
+- $^r_xc[s_v]$ - calculated size of the cube
+
+Internal memory of the control subsystem:
+
+- $^cc[^B_ET_0]$ - initial position of the manipulator w.r.t. the manipulator base
+- $^cc[^B_KT]$ - position of the camera w.r.t. the manipulator base
+- $^cc[^B_PT]$ - position of the pallet w.r.t. the manipulator base
+- $^cc[g_{max}]$ - maximum opening of the gripper jaw
+- $^cc[s_{req}]$ - size of the cube that can be transported
+- $^cc[n]$ - number of cubes on the pallet
+- $^cc[n_{row}]$ - number of cubes that can be in a row
+- $^cc[n_{col}]$ - number of cubes that can be in a column
+
 
 ## The FSM structure
 
@@ -199,7 +229,7 @@ Behaviors:
 
 Initial condition:
 
-- $^cf^{\sigma}_0 \triangleq \neg new(x_{start})$ - START command not received.
+- $^cf^{\sigma}_0 \triangleq \neg new(a_{start})$ - START command not received.
 
 Transition functions:
 
@@ -208,7 +238,7 @@ Transition functions:
 
 Terminal condition:
 
-- $^cf^{\tau}_0 \triangleq x_{start} \land n = 0$ - received START command.
+- $^cf^{\tau}_0 \triangleq a_{start} \land n = 0$ - received START command.
 
 ### Behavior $^c\beta_1$
 
@@ -232,7 +262,7 @@ Initial condition:
 
 Transition functions:
 
-- $^e_yc^{i+1} = ^{c,e}f_2(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c},\ a_{d,c}]$ - making sure the gripper jaws are open and the effector moves into position to take the cube.
+- $^e_yc^{i+1} = ^{c,e}f_2(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c},\ g_{d,c}]$ - making sure the gripper jaws are open and the effector moves into position to take the cube.
 
 Terminal condition:
 
@@ -246,7 +276,7 @@ Initial condition:
 
 Transition functions:
 
-- $^e_yc^{i+1} = ^{c,e}f_3(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c},\ a_{d,c}]$ - keep effector in position to take the cube and close the gripper jaws.
+- $^e_yc^{i+1} = ^{c,e}f_3(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c},\ g_{d,c}]$ - keep effector in position to take the cube and close the gripper jaws.
 
 Terminal condition:
 
@@ -260,7 +290,7 @@ Initial condition:
 
 Transition functions:
 
-- $^e_yc^{i+1} = ^{c,e}f_3(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c},\ a_{d,c}]$ - making sure the gripper jaws are closed and the effector moves into position to release the cube on the pallet.
+- $^e_yc^{i+1} = ^{c,e}f_3(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c},\ g_{d,c}]$ - making sure the gripper jaws are closed and the effector moves into position to release the cube on the pallet.
 
 Terminal condition:
 
@@ -274,7 +304,7 @@ Initial condition:
 
 Transition functions:
 
-- $^e_yc^{i+1} = ^{c,e}f_5(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [a_{d,c}]$ - open the gripper jaws
+- $^e_yc^{i+1} = ^{c,e}f_5(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [g_{d,c}]$ - open the gripper jaws
 - $^cc^{i+1}[n]=^cc^{i}[n] + 1$ - increment number of cubes on the pallet
 
 Terminal condition:
