@@ -230,7 +230,7 @@ Await START command.
 
 Initial condition:
 
-- $^cf^{\sigma}_0 \triangleq n \ge r \cdot c$ - the pallet is full, so we stop the manipulator's operation
+- $^cf^{\sigma}_0 \triangleq n \ge n_{row} \cdot n_{col}$ - the pallet is full, so we stop the manipulator's operation
 
 Transition functions:
 
@@ -247,7 +247,7 @@ Await detection of the correct cube.
 
 Initial condition:
 
-- $^cf^{\sigma}_1 \triangleq (n < r \cdot c) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$ - no new cube that meets the dimension requirements has appeared yet.
+- $^cf^{\sigma}_1 \triangleq (n < n_{row} \cdot n_{col}) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$ - no new cube that meets the dimension requirements has appeared yet.
 
 Transition functions:
 
@@ -352,7 +352,7 @@ Separability condition:
 
 Integrality condition:
 
-- We know that the terminal condition of $^cS^0$ is $new(a_{start}) \land n = 0$, which implies that $n=0$. Therefore, the initial condition of $^cS^1$ $(n < r \cdot c) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$ is satisfied because $0 < r \cdot c$, and $r$ and $c$ are positive constants, and the remaining conditions are satisfied. Thus, the integrality condition is satisfied.
+- We know that the terminal condition of $^cS^0$ is $new(a_{start}) \land n = 0$, which implies that $n=0$. Therefore, the initial condition of $^cS^1$ $(n < n_{row} \cdot n_{col}) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$ is satisfied because $0 < n_{row} \cdot n_{col}$, and $n_{row}$ and $n_{col}$ are positive constants, and the remaining conditions are satisfied. Thus, the integrality condition is satisfied.
 
 ### State $^cS^1$
 
@@ -435,8 +435,8 @@ Separability condition:
 - The only behavior is $^c\beta_0$ in the next state $^cS^0$ and $^c\beta_1$ in $^cS^1$, so let's check $^cf^{\sigma}_0 \land ^cf^{\sigma}_1$.
 
 $$^cf^{\sigma}_0 \land ^cf^{\sigma}_1$$
-$$= (n \ge r \cdot c) \land ((n < r \cdot c) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req})))$$
-$$= (n \ge r \cdot c) \land (n < r \cdot c) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
+$$= (n \ge n_{row} \cdot n_{col}) \land ((n < n_{row} \cdot n_{col}) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req})))$$
+$$= (n \ge n_{row} \cdot n_{col}) \land (n < n_{row} \cdot n_{col}) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
 $$= false \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
 $$= false$$
 
@@ -445,8 +445,8 @@ $$= false$$
 Integrality condition:
 
 $$^cf^{\sigma}_0 \lor ^cf^{\sigma}_1$$
-$$= (n \ge r \cdot c) \lor ((n < r \cdot c) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req})))$$
-$$= (n \ge r \cdot c) \lor (n < r \cdot c) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
+$$= (n \ge n_{row} \cdot n_{col}) \lor ((n < n_{row} \cdot n_{col}) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req})))$$
+$$= (n \ge n_{row} \cdot n_{col}) \lor (n < n_{row} \cdot n_{col}) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
 $$= true \lor (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
 $$= true$$
 
