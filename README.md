@@ -432,9 +432,9 @@ Sets of next state:
 
 Separability condition:
 
-- The only behavior is $^c\beta_0$ in the next state $^cS^0$ and $^c\beta_1$ in $^cS^1$, so let's check $^cf^{\sigma}_0 \land ^cf^{\sigma}_1$.
+- The only behavior is $^c\beta_0$ in the next state $^cS^0$ and $^c\beta_1$ in $^cS^1$, so let's check $^cf^{\sigma}_0 \land \ ^cf^{\sigma}_1$.
 
-$$^cf^{\sigma}_0 \land ^cf^{\sigma}_1$$
+$$^cf^{\sigma}_0 \land \ ^cf^{\sigma}_1$$
 $$= (n \ge n_{row} \cdot n_{col}) \land ((n < n_{row} \cdot n_{col}) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req})))$$
 $$= (n \ge n_{row} \cdot n_{col}) \land (n < n_{row} \cdot n_{col}) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
 $$= false \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
@@ -444,7 +444,7 @@ $$= false$$
 
 Integrality condition:
 
-$$^cf^{\sigma}_0 \lor ^cf^{\sigma}_1$$
+$$^cf^{\sigma}_0 \lor \ ^cf^{\sigma}_1$$
 $$= (n \ge n_{row} \cdot n_{col}) \lor ((n < n_{row} \cdot n_{col}) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req})))$$
 $$= (n \ge n_{row} \cdot n_{col}) \lor (n < n_{row} \cdot n_{col}) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
 $$= true \lor (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
