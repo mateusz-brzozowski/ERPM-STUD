@@ -348,7 +348,7 @@ Sets of next state:
 
 Separability condition:
 
-- The only state following state $^cS^0$ is state $^cS^1$, thus the separability condition is satisfied.
+- The only state following $^cS^0$ is state $^cS^1$, thus the separability condition is satisfied.
 
 Integrality condition:
 
@@ -362,7 +362,7 @@ Sets of next state:
 
 Separability condition:
 
-- The only state following state $^cS^1$ is state $^cS^2$, thus the separability condition is satisfied.
+- The only state following $^cS^1$ is state $^cS^2$, thus the separability condition is satisfied.
 
 Integrality condition:
 
@@ -376,7 +376,7 @@ Sets of next state:
 
 Separability condition:
 
-- The only state following state $^cS^2$ is state $^cS^3$, thus the separability condition is satisfied.
+- The only state following $^cS^2$ is state $^cS^3$, thus the separability condition is satisfied.
 
 Integrality condition:
 
@@ -390,7 +390,7 @@ Sets of next state:
 
 Separability condition:
 
-- The only state following state $^cS^3$ is state $^cS^4$, thus the separability condition is satisfied.
+- The only state following $^cS^3$ is state $^cS^4$, thus the separability condition is satisfied.
 
 Integrality condition:
 
@@ -404,7 +404,7 @@ Sets of next state:
 
 Separability condition:
 
-- The only state following state $^cS^4$ is state $^cS^5$, thus the separability condition is satisfied.
+- The only state following $^cS^4$ is state $^cS^5$, thus the separability condition is satisfied.
 
 Integrality condition:
 
@@ -418,7 +418,7 @@ Sets of next state:
 
 Separability condition:
 
-- The only state following state $^cS^5$ is state $^cS^6$, thus the separability condition is satisfied.
+- The only state following $^cS^5$ is state $^cS^6$, thus the separability condition is satisfied.
 
 Integrality condition:
 
