@@ -352,7 +352,13 @@ Separability condition:
 
 Integrality condition:
 
-- We know that the terminal condition of $^cS^0$ is $new(a_{start}) \land n = 0$, which implies that $n=0$. Therefore, the initial condition of $^cS^1$ $(n < n_{row} \cdot n_{col}) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$ is satisfied because $0 < n_{row} \cdot n_{col}$, and $n_{row}$ and $n_{col}$ are positive constants, and the remaining conditions are satisfied. Thus, the integrality condition is satisfied.
+- We know that the terminal condition of $^cS^0$ is $new(a_{start}) \land n = 0$, which implies that $n=0$. Therefore, the initial condition of $^cS^1$ $(n < n_{row} \cdot n_{col}) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$ is satisfied because $0 < n_{row} \cdot n_{col}$, and $n_{row}$ and $n_{col}$ are positive constants and $\neg new(s_v)$ is satisfied because we assume that no element is detected at the beginning, so the remaining conditions are satisfied. Thus, the integrality condition is satisfied.
+
+$$(n < n_{row} \cdot n_{col}) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
+$$true \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
+$$true \land (\neg new(^K_vT_c) \lor true \lor (s_v \ge s_{req}))$$
+$$true \land true$$
+$$true$$
 
 ### State $^cS^1$
 
@@ -444,10 +450,13 @@ $$= false$$
 
 Integrality condition:
 
+- We know that $\neg new(s_v)$ is satisfied because we assume that no element is detected.
+
 $$^cf^{\sigma}_0 \lor \ ^cf^{\sigma}_1$$
 $$= (n \ge n_{row} \cdot n_{col}) \lor ((n < n_{row} \cdot n_{col}) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req})))$$
-$$= (n \ge n_{row} \cdot n_{col}) \lor (n < n_{row} \cdot n_{col}) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
-$$= true \lor (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
+$$= (n \ge n_{row} \cdot n_{col}) \lor ((n < n_{row} \cdot n_{col}) \land (\neg new(^K_vT_c) \lor true \lor (s_v \ge s_{req})))$$
+$$= (n \ge n_{row} \cdot n_{col}) \lor ((n < n_{row} \cdot n_{col}) \land true)$$
+$$= (n \ge n_{row} \cdot n_{col}) \lor (n < n_{row} \cdot n_{col})$$
 $$= true$$
 
 - The initial condition of the next states is always satisfied, thus the integrality condition is satisfied.
