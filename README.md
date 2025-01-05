@@ -182,7 +182,6 @@ Internal memory of the control subsystem:
 - $^cc[^B_ET_0]$ - initial position of the manipulator w.r.t. the manipulator base
 - $^cc[^B_KT]$ - position of the camera w.r.t. the manipulator base
 - $^cc[^B_PT]$ - position of the pallet w.r.t. the manipulator base
-- $^cc[g_{max}]$ - maximum opening of the gripper jaw
 - $^cc[s_{req}]$ - size of the cube that can be transported
 - $^cc[n]$ - number of cubes on the pallet
 - $^cc[n_{row}]$ - number of cubes that can be in a row
@@ -220,35 +219,39 @@ Behaviors:
 - $^c\beta_0$ - Await START command,
 - $^c\beta_1$ - Await detection of the correct cube,
 - $^c\beta_2$ - Move effector to the position of the last correct cube on the conveyor belt,
-- $^c\beta_3$ - Close gripper's jaws to take the cube
+- $^c\beta_3$ - Close gripper's jaws to take the cube,
 - $^c\beta_4$ - Move effector to the release position, which is the new empty space on the pallet,
 - $^c\beta_5$ - Open gripper's jaws o release the cube on the pallet,
 - $^c\beta_6$ - Move effector to the initial position.
 
 ### Behavior $^c\beta_0$
 
+Await START command.
+
 Initial condition:
 
-- $^cf^{\sigma}_0 \triangleq \neg new(a_{start})$ - START command not received.
+- $^cf^{\sigma}_0 \triangleq n \ge r \cdot c$ - the pallet is full, so we stop the manipulator's operation
 
 Transition functions:
 
-- $^e_yc^{i+1} = ^e_yc^i$ - Await START command, do not modify any output.
-- $^cc^{i+1}[n]=0$ - reset number of cubes on pallet.
+- $^e_yc^{i+1} =\ ^e_yc^i$ - Await START command, do not modify any output.
+- $^cc^{i+1}[n] = 0$ - reset number of cubes on pallet.
 
 Terminal condition:
 
-- $^cf^{\tau}_0 \triangleq a_{start} \land n = 0$ - received START command.
+- $^cf^{\tau}_0 \triangleq new(a_{start}) \land n = 0$ - received START command.
 
 ### Behavior $^c\beta_1$
 
+Await detection of the correct cube.
+
 Initial condition:
 
-- $^cf^{\sigma}_1 \triangleq \neg new(^K_vT_c) \lor \neg new(s_v) \lor \neg (s_v \ge s_{req})$ - no new cube that meets the dimension requirements has appeared yet.
+- $^cf^{\sigma}_1 \triangleq (n < r \cdot c) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$ - no new cube that meets the dimension requirements has appeared yet.
 
 Transition functions:
 
-- $^e_yc^{i+1} = ^e_yc^i$ - Await detection of the correct cube, do not modify any output.
+- $^e_yc^{i+1} =\ ^e_yc^i$ - Await detection of the correct cube, do not modify any output.
 
 Terminal condition:
 
@@ -256,70 +259,80 @@ Terminal condition:
 
 ### Behavior $^c\beta_2$
 
+Move effector to the position of the last correct cube on the conveyor belt.
+
 Initial condition:
 
 - $^cf^{\sigma}_2 \triangleq new(^K_vT_c) \land new(s_v) \land (s_v \le s_{req})$ - a new cube has appeared that meets the requirements for dimension.
 
 Transition functions:
 
-- $^e_yc^{i+1} = ^{c,e}f_2(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c},\ g_{d,c}]$ - making sure the gripper jaws are open and the effector moves into position to take the cube.
+- $^e_yc^{i+1} =\ ^{c,e}f_2(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c},\ g_{d,c}]$ - making sure the gripper jaws are open and the effector moves into position to take the cube.
 
 Terminal condition:
 
-- $^cf^{\tau}_2 \triangleq (g_c = g_{max}) \land (^B_ET_c = ^B_ET \cdot ^K_vT_c)$ - the gripper jaws are open and the effector is in position to take the cube.
+- $^cf^{\tau}_2 \triangleq open(g_c) \land (^B_ET_c = ^B_ET \cdot ^K_vT_c)$ - the gripper jaws are open and the effector is in position to take the cube.
 
 ### Behavior $^c\beta_3$
 
+Close gripper's jaws to take the cube.
+
 Initial condition:
 
-- $^cf^{\sigma}_3 \triangleq (g_c = g_{max}) \land (^B_ET_c = ^B_ET \cdot ^K_vT_c)$ - the gripper jaws are open and the effector is in position to take the cube.
+- $^cf^{\sigma}_3 \triangleq open(g_c) \land (^B_ET_c = ^B_ET \cdot ^K_vT_c)$ - the gripper jaws are open and the effector is in position to take the cube.
 
 Transition functions:
 
-- $^e_yc^{i+1} = ^{c,e}f_3(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c},\ g_{d,c}]$ - keep effector in position to take the cube and close the gripper jaws.
+- $^e_yc^{i+1} =\ ^{c,e}f_3(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c},\ g_{d,c}]$ - keep effector in position to take the cube and close the gripper jaws.
 
 Terminal condition:
 
-- $^cf^{\tau}_3 \triangleq (g_c = s_{req}) \land (^B_ET_c = ^B_ET \cdot ^K_vT_c)$ - the gripper jaws are close at cube size and the effector is in the same position.
+- $^cf^{\tau}_3 \triangleq \neg open(g_c) \land (^B_ET_c = ^B_ET \cdot ^K_vT_c)$ - the gripper jaws are close at cube size and the effector is in the same position.
 
 ### Behavior $^c\beta_4$
 
+Move effector to the release position, which is the new empty space on the pallet.
+
 Initial condition:
 
-- $^cf^{\sigma}_4 \triangleq (g_c = s_{req}) \land (^B_ET_c = ^B_ET \cdot ^K_vT_c)$ - the gripper jaws are close at cube size and the effector is in the same position.
+- $^cf^{\sigma}_4 \triangleq \neg open(g_c) \land (^B_ET_c = ^B_ET \cdot ^K_vT_c)$ - the gripper jaws are close at cube size and the effector is in the same position.
 
 Transition functions:
 
-- $^e_yc^{i+1} = ^{c,e}f_3(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c},\ g_{d,c}]$ - making sure the gripper jaws are closed and the effector moves into position to release the cube on the pallet.
+- $^e_yc^{i+1} =\ ^{c,e}f_3(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c},\ g_{d,c}]$ - making sure the gripper jaws are closed and the effector moves into position to release the cube on the pallet.
 
 Terminal condition:
 
-- $^cf^{\tau}_4 \triangleq (g_c = s_{req}) \land (^B_ET_c = ^B_PT \cdot ^P_xT)$ - the gripper jaws are closed to the cube size, and the effector is in the release position on the pallet.
+- $^cf^{\tau}_4 \triangleq \neg open(g_c) \land (^B_ET_c = ^B_PT \cdot ^P_xT)$ - the gripper jaws are closed to the cube size, and the effector is in the release position on the pallet.
 
 ### Behavior $^c\beta_5$
 
+Open gripper's jaws o release the cube on the pallet.
+
 Initial condition:
 
-- $^cf^{\sigma}_5 \triangleq (g_c = s_{req}) \land (^B_ET_c = ^B_PT \cdot ^P_xT)$ - the gripper jaws are closed to the cube size, and the effector is in the release position on the pallet.
+- $^cf^{\sigma}_5 \triangleq \neg open(g_c) \land (^B_ET_c = ^B_PT \cdot ^P_xT)$ - the gripper jaws are closed to the cube size, and the effector is in the release position on the pallet.
 
 Transition functions:
 
-- $^e_yc^{i+1} = ^{c,e}f_5(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [g_{d,c}]$ - open the gripper jaws
-- $^cc^{i+1}[n]=^cc^{i}[n] + 1$ - increment number of cubes on the pallet
+- $^e_yc^{i+1} =\ ^{c,e}f_5(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [g_{d,c}]$ - open the gripper jaws
+- $^cc^{i+1}[n] =\ ^cc^{i}[n] + 1$ - increment number of cubes on the pallet
 
 Terminal condition:
 
-- $^cf^{\tau}_5 \triangleq (g_c = g_{max})$ - the gripper jaws are open
+- $^cf^{\tau}_5 \triangleq open(g_c)$ - the gripper jaws are open
 
 ### Behavior $^c\beta_6$
 
+Move effector to the initial position.
+
 Initial condition:
 
-- $^cf^{\sigma}_6 \triangleq (g_c = g_{max})$ - gripper jaws are open
+- $^cf^{\sigma}_6 \triangleq open(g_c)$ - gripper jaws are open
 
 Transition functions:
 
-- $^e_yc^{i+1} = ^{c,e}f_6(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c}]$ - move effector to the initial position
+- $^e_yc^{i+1} =\ ^{c,e}f_6(^e_xc^i,\ ^r_xc^i,\ ^cc^i) = [^E_ET_{d,c}]$ - move effector to the initial position
 
 Terminal condition:
 
@@ -339,6 +352,8 @@ Separability condition:
 
 Integrality condition:
 
+- We know that the terminal condition of $^cS^0$ is $new(a_{start}) \land n = 0$, which implies that $n=0$. Therefore, the initial condition of $^cS^1$ $(n < r \cdot c) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$ is satisfied because $0 < r \cdot c$, and $r$ and $c$ are positive constants, and the remaining conditions are satisfied. Thus, the integrality condition is satisfied.
+
 ### State $^cS^1$
 
 Sets of next state:
@@ -350,6 +365,8 @@ Separability condition:
 - The only state following state $^cS^1$ is state $^cS^2$, thus the separability condition is satisfied.
 
 Integrality condition:
+
+- $^cf^{\tau}_1 = new(^K_vT_c) \land new(s_v) \land (s_v \le s_{req}) =\ ^cf^{\sigma}_2$ - For instance, $^cf^{\tau}_1$ is equal to $^cf^{\sigma}_2$, which means the terminal condition from $^cS^1$ corresponds to the initial condition from $^cS^2$, thus the integrality condition is satisfied
 
 ### State $^cS^2$
 
@@ -363,7 +380,7 @@ Separability condition:
 
 Integrality condition:
 
-- $^cf^{\tau}_2 = (g_c = g_{max}) \land (^B_ET_c = ^B_ET \cdot ^K_vT_c) =\ ^cf{\sigma}_3$
+- $^cf^{\tau}_2 = open(g_c) \land (^B_ET_c = ^B_ET \cdot ^K_vT_c) =\ ^cf^{\sigma}_3$ - For instance, $^cf^{\tau}_2$ is equal to $^cf^{\sigma}_3$, which means the terminal condition from $^cS^2$ corresponds to the initial condition from $^cS^3$, thus the integrality condition is satisfied
 
 ### State $^cS^3$
 
@@ -377,6 +394,8 @@ Separability condition:
 
 Integrality condition:
 
+- $^cf^{\tau}_3 \triangleq \neg open(g_c) \land (^B_ET_c = ^B_ET \cdot ^K_vT_c)= \ ^cf^{\sigma}_4$ - For instance,  $^cf^{\tau}_3$ is equal to $^cf^{\sigma}_4$, which means the terminal condition from $^cS^3$ corresponds to the initial condition from $^cS^4$, thus the integrality condition is satisfied
+
 ### State $^cS^4$
 
 Sets of next state:
@@ -388,6 +407,8 @@ Separability condition:
 - The only state following state $^cS^4$ is state $^cS^5$, thus the separability condition is satisfied.
 
 Integrality condition:
+
+- $^cf^{\tau}_4 \triangleq \neg open(g_c) \land (^B_ET_c = ^B_PT \cdot ^P_xT) = \ ^cf^{\sigma}_5$ - For instance,  $^cf^{\tau}_4$ is equal to $^cf^{\sigma}_5$, which means the terminal condition from $^cS^4$ corresponds to the initial condition from $^cS^5$, thus the integrality condition is satisfied
 
 ### State $^cS^5$
 
@@ -401,6 +422,8 @@ Separability condition:
 
 Integrality condition:
 
+- $^cf^{\tau}_5 \triangleq open(g_c) = \ ^cf^{\sigma}_6$ - For instance,  $^cf^{\tau}_5$ is equal to $^cf^{\sigma}_6$, which means the terminal condition from $^cS^5$ corresponds to the initial condition from $^cS^6$, thus the integrality condition is satisfied
+
 ### State $^cS^6$
 
 Sets of next state:
@@ -409,6 +432,22 @@ Sets of next state:
 
 Separability condition:
 
--
+- The only behavior is $^c\beta_0$ in the next state $^cS^0$ and $^c\beta_1$ in $^cS^1$, so let's check $^cf^{\sigma}_0 \land ^cf^{\sigma}_1$.
+
+$$^cf^{\sigma}_0 \land ^cf^{\sigma}_1$$
+$$= (n \ge r \cdot c) \land ((n < r \cdot c) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req})))$$
+$$= (n \ge r \cdot c) \land (n < r \cdot c) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
+$$= false \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
+$$= false$$
+
+- Thus, the separability condition is satisfied.
 
 Integrality condition:
+
+$$^cf^{\sigma}_0 \lor ^cf^{\sigma}_1$$
+$$= (n \ge r \cdot c) \lor ((n < r \cdot c) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req})))$$
+$$= (n \ge r \cdot c) \lor (n < r \cdot c) \land (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
+$$= true \lor (\neg new(^K_vT_c) \lor \neg new(s_v) \lor (s_v \ge s_{req}))$$
+$$= true$$
+
+- The initial condition of the next states is always satisfied, thus the integrality condition is satisfied.
